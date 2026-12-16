@@ -1,0 +1,4 @@
+name: a0lite_tool_descriptions
+title: A0 Lite Tool descriptions
+description: Require a short description in every tool call and show it ahead of the call.
+version: 0.1.0

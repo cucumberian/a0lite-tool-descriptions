@@ -1,0 +1,1 @@
+Every tool call must include a `description` argument: a short phrase (one sentence at most) in the user's language saying what this call does or why it is made. It is shown to the user in front of the call and is not passed to the tool. A call without it is rejected and does not run.
