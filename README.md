@@ -31,3 +31,5 @@ The plugin ID after installation is `cucumberian/a0lite_tool_descriptions`.
 ## License
 
 MIT
+
+[![A0 Lite Plugin](https://api.agent-zero.ai/lite/plugins/badge.svg?repo=cucumberian/a0lite-tool-descriptions)](https://www.agent-zero.ai/p/lite/plugins/?repo=cucumberian/a0lite-tool-descriptions)
