@@ -3,5 +3,6 @@
   "title": "Tool descriptions",
   "description": "Require a short description in every tool call and show it ahead of the call",
   "version": "0.1.0",
+  "categories": ["tools"],
   "a0lite": ">=0.13"
 }
