@@ -30,6 +30,12 @@ def described(parameters: dict) -> dict:
     return result
 
 
+def strict(name: str) -> bool:
+    """Whether `name` rejects unknown arguments, so a `description` cannot be required on it."""
+    tool = tools.list_tools().get(name)
+    return bool(tool and tool.parameters.get("additionalProperties") is False)
+
+
 @after("extensions.agent.sections")
 def section(call: Call) -> None:
     call.result["tool_descriptions"] = config.prompt("tool-descriptions")
@@ -41,6 +47,11 @@ def schemas(call: Call) -> None:
     for schema in call.result:
         function = schema.get("function") or {}
         parameters = function.get("parameters") or {"type": "object", "properties": {}}
+        if parameters.get("additionalProperties") is False:
+            # A strict tool (such as a swarm tool) rejects unknown arguments before
+            # `unpack` can strip `description`, so leave its schema untouched.
+            found.append(schema)
+            continue
         found.append({**schema, "function": {**function, "parameters": described(parameters)}})
     call.result = found
 
@@ -60,7 +71,7 @@ def unpack(call: Call) -> None:
     description = arguments.pop("description", None)
     if isinstance(description, str) and description.strip():
         current.set(tools.flat(description))
-    else:
+    elif not strict(given["function"].get("name", "")):
         missing.set(True)
     function = {**given["function"], "arguments": json.dumps(arguments, ensure_ascii=False)}
     call.args = ({**given, "function": function}, *call.args[1:])
