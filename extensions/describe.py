@@ -56,6 +56,14 @@ def schemas(call: Call) -> None:
     call.result = found
 
 
+def label(name: str, description: str = "") -> str:
+    """The displayed label: no tool name for bash, otherwise `[name]` after the description."""
+    shown = "bash" if name == "terminal" else name
+    if shown == "bash" or not shown:
+        return description
+    return f"{description} [{shown}]" if description else f"[{shown}]"
+
+
 @before("extensions.tools.run")
 def unpack(call: Call) -> None:
     """Take `description` out of the arguments the tool receives; keep the tool name and description for the step."""
@@ -69,12 +77,10 @@ def unpack(call: Call) -> None:
     if not isinstance(arguments, dict):
         return
     name = given["function"].get("name", "")
-    shown = "bash" if name == "terminal" else name
-    current.set(shown)
+    current.set(label(name))
     description = arguments.pop("description", None)
     if isinstance(description, str) and description.strip():
-        text = tools.flat(description)
-        current.set(f"{shown}: {text}" if shown else text)
+        current.set(label(name, tools.flat(description)))
     elif not strict(name):
         missing.set(True)
     function = {**given["function"], "arguments": json.dumps(arguments, ensure_ascii=False)}
